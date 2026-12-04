@@ -1,16 +1,20 @@
 """CRM + 1С: объединение клиентов без дублей (тестовое ooobs.ru)."""
+import argparse
 import json, os, re, time, urllib.request, urllib.error
+from pathlib import Path
 
 BASE = "https://test.ooobs.ru/api/v3"
-TOKEN = os.environ.get("OOOBS_TOKEN", "ooobs-task-2026")
 SHARED_MIN = 3  # контакт, связывающий 3+ разных клиентов, — служебный
 MIN_AMOUNT = float(os.environ.get("OOOBS_MIN_AMOUNT", "200"))  # обновление ТЗ: клиенты с итоговой суммой < 200 не выводятся
 
 
 def get(url, tries=6):
+    token = os.environ.get("OOOBS_TOKEN")
+    if not token:
+        raise RuntimeError("Set OOOBS_TOKEN to use the API, or use --demo offline.")
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"X-Auth-Token": TOKEN, "Accept": "application/json"})
+            req = urllib.request.Request(url, headers={"X-Auth-Token": token, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=20) as r:
                 return json.load(r)
         except (urllib.error.URLError, TimeoutError, ValueError):
@@ -45,7 +49,10 @@ def norm_email(e):
 
 
 def build():
-    crm_raw, erp_raw = fetch_all("crm"), fetch_all("erp")
+    return merge_records(fetch_all("crm"), fetch_all("erp"))
+
+
+def merge_records(crm_raw, erp_raw, *, min_amount=MIN_AMOUNT):
     # идемпотентность: одна запись источника = один id, повтор на страницах не дублирует
     crm = list({str(x.get("id")): x for x in crm_raw}.values())
     erp = list({str(x.get("code")): x for x in erp_raw}.values())
@@ -117,7 +124,7 @@ def build():
             "sources": sorted({r["src"] for r in g}),
         })
     merged = len(recs) - len(groups)  # до правила о «мелочёвке»
-    clients = [c for c in clients if c["amount"] >= MIN_AMOUNT]
+    clients = [c for c in clients if c["amount"] >= min_amount]
     clients.sort(key=lambda c: (-c["amount"], c["name"] or ""))
     return {
         "clients": clients,
@@ -132,5 +139,18 @@ def build():
     }
 
 
+def main():
+    parser = argparse.ArgumentParser(description="Merge CRM and ERP client records.")
+    parser.add_argument("--demo", action="store_true", help="Run offline on synthetic records.")
+    args = parser.parse_args()
+    if args.demo:
+        fixture = Path(__file__).with_name("demo_records.json")
+        data = json.loads(fixture.read_text(encoding="utf-8"))
+        result = merge_records(data["crm"], data["erp"])
+    else:
+        result = build()
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
 if __name__ == "__main__":
-    print(json.dumps(build(), ensure_ascii=False, indent=1))
+    main()

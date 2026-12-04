@@ -1,0 +1,12 @@
+{
+  "crm": [
+    {"id": 1, "name": "Demo Alice", "phone": "+7 (000) 000-01-01", "email": "Alice@example.org", "amount": 315, "updated_at": "2026-01-01"},
+    {"id": 1, "name": "Demo Alice", "phone": "+7 (000) 000-01-01", "email": "Alice@example.org", "amount": 315, "updated_at": "2026-01-01"},
+    {"id": 2, "name": "Demo Boris", "email": "boris@example.org", "amount": 240, "updated_at": "2026-01-02"},
+    {"id": 3, "name": "Demo Spam", "email": "spam@example.org", "amount": 999, "status": "spam"}
+  ],
+  "erp": [
+    {"code": "A1", "full_name": "Demo Alicia", "contacts": {"emails": [" alice@example.org "], "phones": ["80000000101"]}, "balance": 85, "changed": "2026-01-03"},
+    {"code": "C1", "full_name": "Demo Carla", "contacts": {"emails": ["carla@example.org"]}, "balance": 199, "changed": "2026-01-04"}
+  ]
+}
