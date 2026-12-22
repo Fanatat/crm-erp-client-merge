@@ -29,4 +29,4 @@ docker run --rm --network none crm-merge-demo python -B -m unittest -v
 
 ## Адаптер API
 
-Для запуска `python3 merge.py` с API передайте `OOOBS_TOKEN` через окружение. `OOOBS_MIN_AMOUNT` задаёт порог итоговой суммы. `python3 server.py` отдаёт JSON на локальном HTTP-адресе с кешем в 30 секунд.
+Для запуска `python3 merge.py` с API передайте `API_BASE_URL` и `API_TOKEN` через окружение. `MIN_AMOUNT` задаёт порог итоговой суммы. `python3 server.py` отдаёт JSON на локальном HTTP-адресе с кешем в 30 секунд.

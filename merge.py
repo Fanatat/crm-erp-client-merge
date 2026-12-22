@@ -1,17 +1,17 @@
-"""CRM + 1С: объединение клиентов без дублей (тестовое ooobs.ru)."""
+"""CRM + 1С: объединение клиентов без дублей."""
 import argparse
 import json, os, re, time, urllib.request, urllib.error
 from pathlib import Path
 
-BASE = "https://test.ooobs.ru/api/v3"
+BASE = os.environ.get("API_BASE_URL", "").rstrip("/")  # источник: {BASE}/crm и {BASE}/erp, постранично
 SHARED_MIN = 3  # контакт, связывающий 3+ разных клиентов, — служебный
-MIN_AMOUNT = float(os.environ.get("OOOBS_MIN_AMOUNT", "200"))  # обновление ТЗ: клиенты с итоговой суммой < 200 не выводятся
+MIN_AMOUNT = float(os.environ.get("MIN_AMOUNT", "200"))  # клиенты с итоговой суммой ниже порога не выводятся
 
 
 def get(url, tries=6):
-    token = os.environ.get("OOOBS_TOKEN")
-    if not token:
-        raise RuntimeError("Set OOOBS_TOKEN to use the API, or use --demo offline.")
+    token = os.environ.get("API_TOKEN")
+    if not token or not BASE:
+        raise RuntimeError("Set API_BASE_URL and API_TOKEN to use the API, or use --demo offline.")
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"X-Auth-Token": token, "Accept": "application/json"})

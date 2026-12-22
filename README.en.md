@@ -19,4 +19,4 @@ docker run --rm --network none crm-merge-demo
 docker run --rm --network none crm-merge-demo python -B -m unittest -v
 ```
 
-Set `OOOBS_TOKEN` in the environment to run `python3 merge.py` against the API. `OOOBS_MIN_AMOUNT` sets the total threshold. Use `python3 server.py` to serve the JSON locally with a 30-second cache.
+Set `API_BASE_URL` and `API_TOKEN` in the environment to run `python3 merge.py` against the API. `MIN_AMOUNT` sets the total threshold. Use `python3 server.py` to serve the JSON locally with a 30-second cache.
